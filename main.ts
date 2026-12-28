@@ -1,18 +1,9 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-
-const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const inputName = readdirSync(inputDir).find((name) => name.endsWith(".in"));
-const input = readFileSync(`${inputDir}/${inputName}`);
-const outputName = inputName.replace(/\.in$/, ".out");
-
-const output = Buffer.from(input);
-
+const fs = require("node:fs");
+const { MAKEFUN_INPUT_DIR: inputDir = "/input", MAKEFUN_OUTPUT_DIR: outputDir = "/output" } = process.env;
+const fileName = fs.readdirSync(inputDir)[0];
+const output = Buffer.from(fs.readFileSync(inputDir + "/" + fileName));
 for (let i = 0; i < output.length; i++) {
   const byte = output[i];
-  const isUppercase = byte >= 65 && byte <= 90;
-  const isLowercase = byte >= 97 && byte <= 122;
-  if (isUppercase || isLowercase) output[i] = byte ^ 32;
+  if ((byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122)) output[i] = byte ^ 32;
 }
-
-writeFileSync(`${outputDir}/${outputName}`, output);
+fs.writeFileSync(outputDir + "/" + fileName.replace(".in", ".out"), output);
